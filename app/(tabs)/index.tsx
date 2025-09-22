@@ -1,75 +1,116 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import {
+    SafeAreaView,
+    KeyboardAvoidingView,
+    Platform,
+    View,
+    Text,
+    StyleSheet,
+    ScrollView,
+} from 'react-native';
+import { useRef, useState } from 'react';
+import Title from '@/components/Title';
+import HelperText from '@/components/HelperText';
+import TextField from '@/components/TextField';
+import ButtonPrimary from '@/components/ButtonPrimary';
+import ButtonSocial from '@/components/ButtonSocial';
+import { router } from 'expo-router';
 
-import { HelloWave } from '@/components/HelloWave';
-import ParallaxScrollView from '@/components/ParallaxScrollView';
-import { ThemedText } from '@/components/ThemedText';
-import { ThemedView } from '@/components/ThemedView';
 
-export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
-  );
+export default function Index() {
+    const passwordRef = useRef(null);
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
+
+    function handleLogin() {
+        if (email === 'teste@ucb.com' && password === 'Senha123!') {
+            // @ts-ignore
+            router.push('/home');
+        } else {
+            alert('E-mail ou senha inválidos');
+        }
+    }
+
+    const emailHelp =
+        'Please enter a valid email, ex: user@example.com';
+    const passwordHelp =
+        'Please enter a valid password:\n- Minimum 8 characters, one uppercase letter, one lowercase letter,\n  one numeric digit, one special character.';
+
+    return (
+        <SafeAreaView style={styles.safe}>
+            <StatusBar style="dark" />
+            <KeyboardAvoidingView
+                behavior={Platform.select({ ios: 'padding', android: undefined })}
+                style={{ flex: 1 }}
+            >
+                <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+                    <Title>Login</Title>
+
+                    {/* Email */}
+                    <TextField
+                        label="E-mail"
+                        placeholder="Enter your e-mail"
+                        autoCapitalize="none"
+                        keyboardType="email-address"
+                        returnKeyType="next"
+                        onSubmitEditing={() => (passwordRef as any)?.current?.focus?.()}
+                        value={email}
+                        onChangeText={setEmail}
+                    />
+                    <HelperText>{emailHelp}</HelperText>
+
+                    {/* Password */}
+                    <TextField
+                        ref={passwordRef as any}
+                        label="Password"
+                        placeholder="Enter your password"
+                        secureTextEntry
+                        value={password}
+                        onChangeText={setPassword}
+                    />
+                    <HelperText>{passwordHelp}</HelperText>
+
+                    {/* Botões */}
+                    <View style={{ height: 16 }} />
+
+                    <ButtonPrimary title="Login with E-mail" icon="mail-outline" onPress={handleLogin} />
+
+                    <View style={{ height: 10 }} />
+                    <ButtonSocial title="Login with Facebook" variant="facebook" onPress={() => {}} />
+
+                    <View style={{ height: 10 }} />
+                    <ButtonSocial title="Login with Google" variant="google" onPress={() => {}} />
+
+                    {/* Rodapé */}
+                    <View style={{ height: 26 }} />
+                    <View style={styles.footerRow}>
+                        <Text style={styles.footerText}>Don't have an account? </Text>
+                        <Text style={[styles.footerText, styles.link]}>Sign up</Text>
+                    </View>
+                </ScrollView>
+            </KeyboardAvoidingView>
+        </SafeAreaView>
+    );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
-  },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-  },
+    safe: { flex: 1, backgroundColor: '#fff' },
+    container: {
+        flexGrow: 1,
+        paddingHorizontal: 20,
+        paddingTop: 16,
+        paddingBottom: 32,
+    },
+    footerRow: {
+        flexDirection: 'row',
+        justifyContent: 'center',
+    },
+    footerText: {
+        color: '#111827',
+        fontSize: 14,
+    },
+    link: {
+        color: '#2563eb',
+        fontWeight: '700',
+    },
 });
